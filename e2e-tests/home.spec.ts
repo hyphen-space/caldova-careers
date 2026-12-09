@@ -27,6 +27,54 @@ test.describe('Open roles listing', () => {
         await expect(page.getByTestId('apply-form')).toBeVisible();
     });
 
+    test('filters roles independently and resets', async ({ page }) => {
+        await page.goto('/');
+        const departmentFilter = page.getByTestId('department-filter');
+        const locationFilter = page.getByTestId('location-filter');
+        const visibleCards = page.locator('[data-testid="role-card"]:visible');
+
+        await departmentFilter.selectOption({ label: 'Technology' });
+        await expect(visibleCards).toHaveCount(2);
+
+        await departmentFilter.selectOption({ label: 'All departments' });
+        await locationFilter.selectOption({ label: 'Remote (US & Canada)' });
+        await expect(visibleCards).toHaveCount(2);
+
+        await page.getByTestId('filter-reset').click();
+        await expect(departmentFilter).toHaveValue('');
+        await expect(locationFilter).toHaveValue('');
+        await expect(visibleCards).toHaveCount(expectedRoleCount);
+    });
+
+    test('combines department and location filters with AND behavior', async ({ page }) => {
+        await page.goto('/');
+
+        await page.getByTestId('department-filter').selectOption({ label: 'Technology' });
+        await page.getByTestId('location-filter').selectOption({ label: 'Remote (US & Canada)' });
+
+        await expect(page.locator('[data-testid="role-card"]:visible')).toHaveCount(2);
+        await expect(page.getByTestId('role-card').filter({
+            has: page.getByRole('heading', { name: 'Senior Frontend Engineer', exact: true }),
+        })).toBeVisible();
+        await expect(page.getByTestId('role-card').filter({
+            has: page.getByRole('heading', { name: 'Data Platform Engineer', exact: true }),
+        })).toBeVisible();
+    });
+
+    test('shows an empty state and resets no-match filters', async ({ page }) => {
+        await page.goto('/');
+
+        await page.getByTestId('department-filter').selectOption({ label: 'Technology' });
+        await page.getByTestId('location-filter').selectOption({ label: 'Mumbai, India' });
+
+        await expect(page.getByTestId('filter-empty-state')).toBeVisible();
+        await expect(page.locator('[data-testid="role-card"]:visible')).toHaveCount(0);
+
+        await page.getByTestId('filter-reset').click();
+        await expect(page.getByTestId('filter-empty-state')).toBeHidden();
+        await expect(page.locator('[data-testid="role-card"]:visible')).toHaveCount(expectedRoleCount);
+    });
+
     for (const { title, location } of [
         { title: 'Senior Frontend Engineer', location: 'Remote (US & Canada)' },
         { title: 'Financial Analyst', location: 'Woodinville, WA, USA' },
