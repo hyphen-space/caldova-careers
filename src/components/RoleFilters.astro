@@ -1,9 +1,13 @@
 ---
 import type { Job } from '../types/job';
 
+/** Properties needed to render the role filter controls. */
 interface Props {
+    /** Sorted roles used by the browser-side filter interaction. */
     jobs: Job[];
+    /** Unique department options derived from the roles. */
     departments: string[];
+    /** Unique location options derived from the roles. */
     locations: string[];
 }
 
@@ -78,6 +82,9 @@ const jobsJson = JSON.stringify(filterData);
     import { filterJobs } from '../lib/jobs';
     import type { Job } from '../types/job';
 
+    /** Minimal job fields required to match filters and identify role cards. */
+    type FilterableJob = Pick<Job, 'slug' | 'department' | 'location'>;
+
     const departmentSelect = document.querySelector<HTMLSelectElement>('[data-testid="department-filter"]');
     const locationSelect = document.querySelector<HTMLSelectElement>('[data-testid="location-filter"]');
     const resetButton = document.querySelector<HTMLButtonElement>('[data-testid="filter-reset"]');
@@ -95,8 +102,9 @@ const jobsJson = JSON.stringify(filterData);
     const resetControl = resetButton;
     const grid = rolesGrid;
     const empty = emptyState;
-    const jobs = JSON.parse(jobsElement.textContent ?? '[]') as Job[];
+    const jobs = JSON.parse(jobsElement.textContent ?? '[]') as FilterableJob[];
 
+    /** Update visible role cards and the no-match state for the selected filters. */
     function applyFilters() {
         const department = departmentControl.value;
         const location = locationControl.value;

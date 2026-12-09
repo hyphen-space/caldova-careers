@@ -8,6 +8,7 @@ import {
 } from './jobs';
 import type { Job } from '../types/job';
 
+/** Create a job fixture with configurable department and location values. */
 function makeJob(
     slug: string,
     postedDate: string,
